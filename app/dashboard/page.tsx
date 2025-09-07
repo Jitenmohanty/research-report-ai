@@ -34,14 +34,30 @@ export default function DashboardPage() {
   const [statsLoading, setStatsLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
 
-    useEffect(() => {
-      setMounted(true)
-    }, [])
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
+  // Move date formatting to a function that only runs on client
+  const formatDate = (date: string | Date) => {
+    if (!mounted) return "Loading..." // Return consistent placeholder during SSR
+    return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(date))
+  }
 
-    const formatDate = (date: string | Date) =>
-  new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(date))
+  // Helper function for consistent date formatting
+  const formatMemberSince = (date: string) => {
+    if (!mounted) return "Loading..." // Return consistent placeholder during SSR
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    })
+  }
 
+  // Helper function for report dates
+  const formatReportDate = (date: string) => {
+    if (!mounted) return "Loading..." // Return consistent placeholder during SSR
+    return new Date(date).toLocaleDateString()
+  }
 
   useEffect(() => {
     if (token) {
@@ -73,6 +89,35 @@ export default function DashboardPage() {
   }
 
   const recentReports = reports.slice(0, 3)
+
+  // Add token redirect check
+  useEffect(() => {
+    if (mounted && !user && !token) {
+      // Redirect to login if no user/token after component mounts
+      window.location.href = '/login'
+    }
+  }, [mounted, user, token])
+
+  // Add this after all your useEffects
+if (!mounted || !user || !token) {
+  return (
+    <AuthGuard>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center space-y-6">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="h-3 w-3 bg-primary rounded-full animate-bounce"></div>
+            <div className="h-3 w-3 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+            <div className="h-3 w-3 bg-primary rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+          </div>
+          <div className="text-center space-y-2">
+            <p className="text-lg font-medium text-foreground">Welcome back, {user?.username || 'User'}</p>
+            <p className="text-sm text-muted-foreground">Loading your reports and analytics</p>
+          </div>
+        </div>
+      </div>
+    </AuthGuard>
+  )
+}
 
   return (
     <AuthGuard>
@@ -156,10 +201,7 @@ export default function DashboardPage() {
                   {statsLoading
                     ? "..."
                     : userStats?.member_since
-                      ? new Date(userStats.member_since).toLocaleDateString("en-US", {
-                          month: "short",
-                          year: "numeric",
-                        })
+                      ? formatMemberSince(userStats.member_since)
                       : "Recently"}
                 </div>
                 <p className="text-xs text-muted-foreground">Account created</p>
@@ -247,7 +289,7 @@ export default function DashboardPage() {
                                 </Badge>
                               )}
                               <span className="text-xs text-muted-foreground">
-                                {report.generated_at ? new Date(report.generated_at).toLocaleDateString() : "Recently"}
+                                {report.generated_at ? formatReportDate(report.generated_at) : "Recently"}
                               </span>
                             </div>
                           </div>

@@ -48,6 +48,16 @@ export async function login(payload: { email: string; password: string }) {
   })
 }
 
+export async function getProfile(token: string) {
+  return request<UserResponse>("/auth/profile", {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json", // optional for GET
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
 export async function generateReport(payload: ReportCreateRequest, token: string) {
   return request<Report>("/api/reports", {
     method: "POST",
