@@ -1,4 +1,5 @@
 // API Types for Research Report Generation Application
+
 export interface UserResponse {
   id: number
   email: string
@@ -21,17 +22,26 @@ export interface KeyPoint {
 export interface SourceItem {
   title: string
   url?: string
-  description?: string
+  snippet?: string        // UI expects this
+  source?: string         // UI expects this
   credibility_score?: number
+}
+
+export interface ReportContent {
+  summary?: string
+  key_points?: KeyPoint[]
+  sources?: SourceItem[]
+  bullet_points?: string[]
+  insights?: string[]
+  main_concepts?: string[]
 }
 
 export interface Report {
   id: number
   topic: string
-  summary?: string
-  key_points?: KeyPoint[]
-  sources?: SourceItem[]
+  content?: ReportContent   // <-- wrapped here
   confidence?: number
+  created_at?: string       // <-- added
   generated_at?: string
   user_id?: number
 }

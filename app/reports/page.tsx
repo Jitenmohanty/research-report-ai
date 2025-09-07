@@ -247,9 +247,6 @@ export default function ReportsPage() {
                                   {report.topic}
                                 </h4>
                               </Link>
-                              {report.summary && (
-                                <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{report.summary}</p>
-                              )}
                             </div>
                           </TableCell>
                           <TableCell>

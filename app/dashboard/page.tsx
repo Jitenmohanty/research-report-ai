@@ -32,6 +32,16 @@ export default function DashboardPage() {
   const [popularTopics, setPopularTopics] = useState<PopularTopic[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [statsLoading, setStatsLoading] = useState(true)
+  const [mounted, setMounted] = useState(false)
+
+    useEffect(() => {
+      setMounted(true)
+    }, [])
+
+
+    const formatDate = (date: string | Date) =>
+  new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(date))
+
 
   useEffect(() => {
     if (token) {
